@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, shrink-to-fit=no, viewport-fit=cover">
+  <title>WeatherNow Pro • Cuaca Super Akurat</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Google Sans', 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      min-height: 100vh;
+      min-height: -webkit-fill-available;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.8rem;
+      background: #0f172a;
+      transition: background 0.6s ease;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 500px;
+      margin: 0 auto;
+    }
+
+    .glass-panel {
+      background: rgba(15, 23, 42, 0.8);
+      backdrop-filter: blur(35px);
+      -webkit-backdrop-filter: blur(35px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 2rem;
+      padding: 1.5rem 1.2rem 1.8rem;
+      box-shadow: 0 30px 50px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.05) inset;
+      color: #e2e8f0;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 1.2rem;
+      flex-wrap: wrap;
+      gap: 0.8rem;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+
+    .logo-icon {
+      font-size: 1.5rem;
+      filter: drop-shadow(0 0 8px rgba(255, 200, 50, 0.5));
+    }
+
+    .logo-text {
+      font-size: 1.1rem;
+      font-weight: 700;
+      background: linear-gradient(to right, #fbbf24, #f59e0b);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: -0.2px;
+    }
+
+    .clock-wrapper {
+      text-align: right;
+    }
+
+    .digital-clock {
+      font-size: 1.6rem;
+      font-weight: 700;
+      font-family: 'JetBrains Mono', 'Fira Code', monospace;
+      color: #ffffff;
+      letter-spacing: 1px;
+      line-height: 1;
+      text-shadow: 0 0 15px rgba(255, 255, 255, 0.3);
+    }
+
+    .date-text {
+      font-size: 0.7rem;
+      color: #94a3b8;
+      font-weight: 500;
+      margin-top: 0.1rem;
+    }
+
+    .city-selector {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1.5rem;
+      justify-content: center;
+    }
+
+    .city-btn {
+      background: rgba(30, 41, 59, 0.8);
+      border: 1px solid #334155;
+      padding: 0.6rem 1rem;
+      border-radius: 1.8rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      color: #cbd5e1;
+      transition: all 0.25s;
+      backdrop-filter: blur(10px);
+      letter-spacing: 0.2px;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.3);
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    .city-btn:active {
+      transform: scale(0.96);
+    }
+
+    .city-btn.active {
+      background: #2563eb;
+      color: white;
+      border-color: #3b82f6;
+      box-shadow: 0 0 18px rgba(37, 99, 235, 0.7);
+    }
+
+    .weather-card {
+      background: linear-gradient(145deg, rgba(30, 41, 59, 0.8) 0%, rgba(15, 23, 42, 0.9) 100%);
+      border-radius: 1.8rem;
+      padding: 1.5rem 1.2rem;
+      text-align: center;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      margin-bottom: 1.2rem;
+      backdrop-filter: blur(10px);
+    }
+
+    .location {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.3rem;
+      font-size: 1rem;
+      font-weight: 600;
+      color: #94a3b8;
+      margin-bottom: 0.2rem;
+    }
+
+    .weather-icon-main {
+      font-size: 4rem;
+      margin: 0.3rem 0;
+      filter: drop-shadow(0 0 20px rgba(255, 255, 255, 0.3));
+      animation: float 3s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-8px); }
+    }
+
+    .temperature {
+      font-size: 4rem;
+      font-weight: 700;
+      color: white;
+      line-height: 1;
+      letter-spacing: -1px;
+    }
+
+    .feels-like {
+      font-size: 0.85rem;
+      color: #94a3b8;
+      margin: 0.2rem 0 0.6rem;
+    }
+
+    .description {
+      font-size: 1rem;
+      color: #cbd5e1;
+      text-transform: capitalize;
+      font-weight: 500;
+      margin-bottom: 1rem;
+      background: rgba(255,255,255,0.08);
+      display: inline-block;
+      padding: 0.3rem 1.2rem;
+      border-radius: 2rem;
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.5rem;
+      margin-top: 0.5rem;
+    }
+
+    .metric {
+      background: rgba(0, 0, 0, 0.3);
+      border-radius: 1rem;
+      padding: 0.7rem 0.4rem;
+      border: 1px solid rgba(255,255,255,0.05);
+    }
+
+    .metric-icon {
+      font-size: 1.2rem;
+      margin-bottom: 0.1rem;
+    }
+
+    .metric-label {
+      font-size: 0.6rem;
+      color: #64748b;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .metric-value {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #f1f5f9;
+    }
+
+    .forecast-title {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #94a3b8;
+      margin-bottom: 0.7rem;
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+
+    .forecast-scroll {
+      display: flex;
+      gap: 0.5rem;
+      overflow-x: auto;
+      padding-bottom: 0.3rem;
+      scrollbar-width: thin;
+      scrollbar-color: #334155 transparent;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .forecast-scroll::-webkit-scrollbar {
+      height: 3px;
+    }
+    .forecast-scroll::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 10px;
+    }
+
+    .forecast-day {
+      background: rgba(30, 41, 59, 0.6);
+      border-radius: 1.2rem;
+      padding: 0.7rem 0.6rem;
+      text-align: center;
+      min-width: 65px;
+      border: 1px solid rgba(255,255,255,0.06);
+      flex-shrink: 0;
+      backdrop-filter: blur(10px);
+    }
+
+    .day-name {
+      font-size: 0.7rem;
+      color: #94a3b8;
+      font-weight: 500;
+    }
+
+    .day-icon {
+      font-size: 1.6rem;
+      margin: 0.3rem 0;
+    }
+
+    .day-temp {
+      font-weight: 600;
+      font-size: 0.85rem;
+      color: white;
+    }
+
+    .day-temp-low {
+      color: #64748b;
+      font-size: 0.7rem;
+    }
+
+    .error-message {
+      color: #ef4444;
+      text-align: center;
+      padding: 1.5rem;
+    }
+
+    .source-note {
+      text-align: center;
+      font-size: 0.6rem;
+      color: #475569;
+      margin-top: 0.8rem;
+    }
+
+    @media (min-width: 400px) {
+      .metrics {
+        grid-template-columns: repeat(4, 1fr);
+      }
+      .temperature {
+        font-size: 4.5rem;
+      }
+    }
+
+    @media (min-width: 500px) {
+      .glass-panel {
+        padding: 1.8rem 1.8rem 2rem;
+      }
+      .temperature {
+        font-size: 5rem;
+      }
+    }
+  </style>
+</head>
+<body id="mainBody">
+  <div class="container">
+    <div class="glass-panel">
+      <div class="header">
+        <div class="logo">
+          <span class="logo-icon">⛅</span>
+          <span class="logo-text">WeatherNow Pro</span>
+        </div>
+        <div class="clock-wrapper">
+          <div class="digital-clock" id="liveClock">--:--:--</div>
+          <div class="date-text" id="liveDate">---</div>
+        </div>
+      </div>
+
+      <div class="city-selector" id="citySelector"></div>
+
+      <div id="weatherContainer">
+        <div class="weather-card">
+          <div style="color:#64748b; padding: 3rem 0;">🌍 Pilih kota untuk melihat cuaca</div>
+        </div>
+      </div>
+      <div class="source-note">Data: Open-Meteo • Resolusi tinggi • Diperbarui setiap jam</div>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      const GEO_URL = 'https://geocoding-api.open-meteo.com/v1/search';
+      const WEATHER_URL = 'https://api.open-meteo.com/v1/forecast';
+
+      const citySelector = document.getElementById('citySelector');
+      const weatherContainer = document.getElementById('weatherContainer');
+      const liveClock = document.getElementById('liveClock');
+      const liveDate = document.getElementById('liveDate');
+      const mainBody = document.getElementById('mainBody');
+
+      const cityList = ['Tangerang', 'Jakarta', 'Bandung', 'Surabaya', 'Medan', 'Yogyakarta', 'Semarang', 'Palembang'];
+      let activeCity = 'Tangerang';
+
+      function updateClock() {
+        const now = new Date();
+        liveClock.textContent = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
+        liveDate.textContent = now.toLocaleDateString('id-ID', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+      }
+      updateClock();
+      setInterval(updateClock, 1000);
+
+      function getWeatherIconWMO(code) {
+        if (code <= 3) return '☀️';
+        if (code <= 48) return '🌫️';
+        if (code <= 57) return '🌧️';
+        if (code <= 67) return '🌧️';
+        if (code <= 77) return '❄️';
+        if (code <= 82) return '🌦️';
+        if (code <= 86) return '🌨️';
+        if (code >= 95) return '⛈️';
+        return '🌈';
+      }
+
+      function setBackgroundByCode(code) {
+        let gradient;
+        if (code >= 95) gradient = 'linear-gradient(135deg, #1e1b4b, #312e81)';
+        else if (code >= 51 && code <= 82) gradient = 'linear-gradient(135deg, #0f172a, #1e293b)';
+        else if (code >= 71 && code <= 86) gradient = 'linear-gradient(135deg, #bae6fd, #7dd3fc)';
+        else if (code <= 3) gradient = 'linear-gradient(135deg, #0b3d5c, #1e40af)';
+        else gradient = 'linear-gradient(135deg, #0b1622, #1a2639)';
+        mainBody.style.background = gradient;
+      }
+
+      function getDayName(date) {
+        return ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'][date.getDay()];
+      }
+
+      async function getCoordinates(city) {
+        let query = city.trim();
+        if (!query.includes(',') && query.split(' ').length <= 2) {
+          query += ', Indonesia';
+        }
+        const res = await fetch(`${GEO_URL}?name=${encodeURIComponent(query)}&count=3&language=id`);
+        const data = await res.json();
+        if (!data.results || data.results.length === 0) throw new Error('Kota tidak ditemukan');
+        return {
+          lat: data.results[0].latitude,
+          lon: data.results[0].longitude,
+          name: data.results[0].name,
+          country: data.results[0].country || ''
+        };
+      }
+
+      async function fetchWeatherByCoords(lat, lon) {
+        const params = new URLSearchParams({
+          latitude: lat,
+          longitude: lon,
+          current: 'temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m,pressure_msl',
+          daily: 'weather_code,temperature_2m_max,temperature_2m_min,wind_speed_10m_max',
+          timezone: 'auto',
+          forecast_days: 7
+        });
+        const res = await fetch(`${WEATHER_URL}?${params}`);
+        return await res.json();
+      }
+
+      function renderWeather(location, current, daily) {
+        const icon = getWeatherIconWMO(current.weather_code);
+        const temp = Math.round(current.temperature_2m);
+        const feelsLike = Math.round(current.apparent_temperature);
+        const humidity = current.relative_humidity_2m;
+        const windSpeed = current.wind_speed_10m.toFixed(1);
+        const pressure = Math.round(current.pressure_msl);
+        const description = getWeatherDescription(current.weather_code);
+
+        setBackgroundByCode(current.weather_code);
+
+        const metricsHTML = `
+          <div class="metric"><div class="metric-icon">💧</div><div class="metric-label">Kelembaban</div><div class="metric-value">${humidity}%</div></div>
+          <div class="metric"><div class="metric-icon">💨</div><div class="metric-label">Angin</div><div class="metric-value">${windSpeed} km/j</div></div>
+          <div class="metric"><div class="metric-icon">📊</div><div class="metric-label">Tekanan</div><div class="metric-value">${pressure} hPa</div></div>
+          <div class="metric"><div class="metric-icon">🌡️</div><div class="metric-label">Terasa</div><div class="metric-value">${feelsLike}°C</div></div>
+        `;
+
+        let forecastHTML = '<div class="forecast-title">📅 7 Hari ke Depan</div><div class="forecast-scroll">';
+        for (let i = 0; i < daily.time.length; i++) {
+          const date = new Date(daily.time[i] + 'T00:00:00');
+          const dayName = getDayName(date);
+          const iconCode = daily.weather_code[i];
+          const icon = getWeatherIconWMO(iconCode);
+          const high = Math.round(daily.temperature_2m_max[i]);
+          const low = Math.round(daily.temperature_2m_min[i]);
+          forecastHTML += `
+            <div class="forecast-day">
+              <div class="day-name">${dayName}</div>
+              <div class="day-icon">${icon}</div>
+              <div class="day-temp">${high}°</div>
+              <div class="day-temp-low">${low}°</div>
+            </div>
+          `;
+        }
+        forecastHTML += '</div>';
+
+        return `
+          <div class="weather-card">
+            <div class="location">📍 ${location.name}, ${location.country}</div>
+            <div class="weather-icon-main">${icon}</div>
+            <div class="temperature">${temp}°C</div>
+            <div class="feels-like">Terasa seperti ${feelsLike}°C</div>
+            <div class="description">${description}</div>
+            <div class="metrics">${metricsHTML}</div>
+          </div>
+          ${forecastHTML}
+        `;
+      }
+
+      function getWeatherDescription(code) {
+        if (code === 0) return 'Cerah';
+        if (code === 1) return 'Cerah Berawan';
+        if (code === 2) return 'Berawan';
+        if (code === 3) return 'Berawan Tebal';
+        if (code >= 45 && code <= 48) return 'Kabut';
+        if (code >= 51 && code <= 55) return 'Gerimis';
+        if (code >= 61 && code <= 65) return 'Hujan Ringan';
+        if (code >= 71 && code <= 77) return 'Salju';
+        if (code >= 80 && code <= 82) return 'Hujan Lebat';
+        if (code >= 95) return 'Badai Petir';
+        return 'Tidak Diketahui';
+      }
+
+      async function fetchWeatherForCity(city) {
+        try {
+          weatherContainer.innerHTML = '<div class="weather-card"><div style="color:#64748b; padding:3rem;">⏳ Memuat data akurat...</div></div>';
+          const location = await getCoordinates(city);
+          const data = await fetchWeatherByCoords(location.lat, location.lon);
+          const html = renderWeather(location, data.current, data.daily);
+          weatherContainer.innerHTML = html;
+          setActiveButton(city);
+        } catch (err) {
+          weatherContainer.innerHTML = `<div class="weather-card"><div class="error-message">❌ ${err.message}</div></div>`;
+        }
+      }
+
+      function renderCityButtons() {
+        citySelector.innerHTML = cityList.map(city => 
+          `<button class="city-btn ${city === activeCity ? 'active' : ''}" data-city="${city}">${city}</button>`
+        ).join('');
+
+        document.querySelectorAll('.city-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const city = btn.dataset.city;
+            if (city === activeCity) return;
+            activeCity = city;
+            fetchWeatherForCity(city);
+          });
+        });
+      }
+
+      function setActiveButton(city) {
+        activeCity = city;
+        document.querySelectorAll('.city-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.city === city);
+        });
+      }
+
+      renderCityButtons();
+      fetchWeatherForCity(activeCity);
+    })();
+  </script>
+</body>
+</html>
